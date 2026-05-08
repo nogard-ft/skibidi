@@ -1,4 +1,93 @@
 package Components.Characters;
 
-public abstract class Student implements Readable {
+import Components.Element;
+import Components.Skills.Skill;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public abstract class Student{
+
+    protected String name;
+    protected String description;
+    protected Element element;
+
+    protected int currentHp;
+    protected int maxHp;
+    protected int attack;
+    protected int defense;
+    protected int speed;
+
+    protected double gaugeBar = 0; // ranges between 0,100
+    protected List<Skill> skills = new ArrayList<Skill>();
+
+
+    public Student (String name , String description, Element element, int maxHp, int attack, int defense, int speed) {
+        this.name = name;
+        this.description = description;
+        this.element = element;
+        this.maxHp = maxHp;
+        this.currentHp = maxHp;
+        this.attack = attack;
+        this.defense = defense;
+        this.speed = speed;
+    }
+
+    // return how much damage dealt
+    public int takeDamage(int rawDamage){
+        int hpBefore = currentHp;
+        int actualDamage = rawDamage - (this.defense / 2);
+        if (actualDamage < 0) actualDamage = 0;
+        this.currentHp -= actualDamage;
+        if (this.currentHp < 0) this.currentHp = 0;
+        return hpBefore - currentHp;
+    }
+
+    // return how much damage healed
+    public int heal(int amount) {
+        int hpBefore = currentHp;
+        this.currentHp += amount;
+        if (this.currentHp > this.maxHp) this.currentHp = this.maxHp;
+        return currentHp-hpBefore;
+    }
+
+    public void tickGaugeBar(){
+        this.gaugeBar += this.speed*0.03;
+    }
+
+    public boolean isTurnReady() {
+        return this.gaugeBar >= 100 && this.currentHp > 0;
+    }
+
+    public void resetAttackBar() {
+        this.gaugeBar = 0;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public Element getElement() {
+        return element;
+    }
+
+    public int getCurrentHp() {
+        return currentHp;
+    }
+
+    public int getMaxHp() {
+        return maxHp;
+    }
+
+    public int getAttack() {
+        return attack;
+    }
+
+    public List<Skill> getSkills() {
+        return skills;
+    }
 }

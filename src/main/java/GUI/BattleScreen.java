@@ -4,7 +4,7 @@ public class BattleScreen {
 
 
 
-    public BattleScreen(,){
+    public BattleScreen(){
 
     }
 

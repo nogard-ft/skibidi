@@ -23,7 +23,6 @@ public class TurnManager {
             for (Student s : allStudents){
                 if(s.getCurrentHP()>0){
                     s.tickGaugeBar();
-                    s.turnStart();
                     return s;
                 }
             }
