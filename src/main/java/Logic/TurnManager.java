@@ -21,7 +21,7 @@ public class TurnManager {
     public Student getNextReadyStudent () {
         while(true){
             for (Student s : allStudents){
-                if(s.getCurrentHP()>0){
+                if(s.getCurrentHp()>0){
                     s.tickGaugeBar();
                     return s;
                 }
