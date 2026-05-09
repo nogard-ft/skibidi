@@ -7,6 +7,7 @@ import Components.Skills.AttackBuffSkill;
 import Components.Skills.DefenseBuffSkill;
 import Components.Skills.HealSkill;
 import Components.Skills.SingleTargetAttackSkill;
+import Components.Skills.SpeedBuffSkill;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,6 +84,11 @@ public class StudentRoster {
             new HealSkill("Bandage", "Heals one ally", Element.Normie, 0, 60, false),
             new HealSkill("Cafeteria Feast", "Heals all allies", Element.Normie, 3, 40, true),
             new SingleTargetAttackSkill("Slap", "Light single hit", Element.Normie, 0, 20)));
+
+        r.add(new Student("Speed Coach", "Speed buff tester", Element.Normie, 260, 50, 18, 65,
+            new SpeedBuffSkill("Warm Up", "Buff one ally speed", Element.Normie, 0, 20, false),
+            new SpeedBuffSkill("Team Sprint", "Buff all allies speed", Element.Normie, 3, 12, true),
+            new SingleTargetAttackSkill("Whistle Bonk", "Light hit", Element.Normie, 0, 18)));
 
         return r;
 

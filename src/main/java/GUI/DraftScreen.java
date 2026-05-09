@@ -71,11 +71,14 @@ public class DraftScreen {
         titleBox.setAlignment(Pos.CENTER_LEFT);
 
         HBox legend = buildLegend();
+        VBox info   = buildInfoPanel(true);
         VBox chart  = buildElementChart();
 
         HBox header = new HBox(titleBox);
         HBox.setHgrow(titleBox, Priority.ALWAYS);
-        VBox right = new VBox(8, legend, chart);
+        HBox infoRow = new HBox(12, info, chart);
+        infoRow.setAlignment(Pos.CENTER_RIGHT);
+        VBox right = new VBox(10, legend, infoRow);
         right.setAlignment(Pos.CENTER_RIGHT);
         header.getChildren().add(right);
         header.setAlignment(Pos.CENTER_LEFT);
@@ -184,6 +187,67 @@ public class DraftScreen {
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.setStyle("-fx-background: #0F0F1A; -fx-background-color: #0F0F1A;");
         return scroll;
+    }
+
+    private VBox buildInfoPanel(boolean compact) {
+        Label heading = new Label("GAME INFO");
+        heading.setStyle(
+            "-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #FFD700; " +
+            "-fx-font-family: 'Monospace';"
+        );
+
+        Label descHeading = new Label("Description");
+        descHeading.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #666677; " +
+                             "-fx-font-family: 'Monospace';");
+
+        Label desc = new Label(
+            "Draft a team of students and battle using skills with elemental matchups.\n" +
+            "Bully, Nerd, and BrainRotted have strengths and weaknesses."
+        );
+        desc.setWrapText(true);
+        desc.setStyle("-fx-font-size: 12px; -fx-text-fill: #C8C8C8;");
+
+        Label howHeading = new Label("How To Play");
+        howHeading.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #666677; " +
+                            "-fx-font-family: 'Monospace';");
+
+        Label how = new Label(
+            "1. Player 1 drafts 3 characters.\n" +
+            "2. Player 2 drafts 3 characters.\n" +
+            "3. In battle, when a character's gauge is full, choose a skill.\n" +
+            "4. Pick targets (enemy or ally) depending on the skill.\n" +
+            "5. Defeat all opponents to win."
+        );
+        how.setWrapText(true);
+        how.setStyle("-fx-font-size: 12px; -fx-text-fill: #C8C8C8;");
+
+        VBox content = new VBox(10, descHeading, desc, hRule(), howHeading, how);
+
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scroll.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+        scroll.setPrefViewportHeight(compact ? 140 : 220);
+
+        VBox box = new VBox(10, heading, hRule(), scroll);
+        box.setPrefWidth(compact ? 380 : 280);
+        box.setMaxWidth(compact ? 380 : 280);
+        box.setMaxHeight(compact ? 210 : 300);
+        box.setPadding(new Insets(compact ? 10 : 18, compact ? 12 : 18, compact ? 10 : 18, compact ? 12 : 18));
+        box.setStyle(
+            "-fx-background-color: #080814; " +
+            "-fx-border-color: #2A2A44; -fx-border-width: 1; " +
+            "-fx-background-radius: 8; -fx-border-radius: 8;"
+        );
+        return box;
+    }
+
+    private Region hRule() {
+        Region r = new Region();
+        r.setPrefHeight(2);
+        r.setStyle("-fx-background-color: #1E1E30;");
+        return r;
     }
 
     private VBox buildCard(Student s) {

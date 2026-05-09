@@ -98,6 +98,10 @@ public class Student{
         return defense;
     }
 
+    public int getSpeed() {
+        return speed;
+    }
+
     public double getGaugeBar() {
         return gaugeBar;
     }
@@ -108,6 +112,10 @@ public class Student{
 
     public void applyDefenseBuff(int amount) {
         this.defense = Math.max(0, this.defense + amount);
+    }
+
+    public void applySpeedBuff(int amount) {
+        this.speed = Math.max(0, this.speed + amount);
     }
 
     public List<Skill> getSkills() {
