@@ -1,13 +1,11 @@
-package Components.Characters;
+package Components;
 
-import Components.Element;
 import Components.Skills.Skill;
 
 import java.util.ArrayList;
 import java.util.List;
 
-// Inheritance
-public abstract class Student{
+public class Student{
 
     // Access Modifiers
     protected String name;
@@ -33,6 +31,12 @@ public abstract class Student{
         this.attack = attack;
         this.defense = defense;
         this.speed = speed;
+    }
+
+    public Student (String name , String description, Element element, int maxHp, int attack, int defense, int speed,
+                    Skill... skillList) {
+        this(name, description, element, maxHp, attack, defense, speed);
+        for (Skill s : skillList) this.skills.add(s);
     }
 
     // Polymorphism
@@ -88,6 +92,22 @@ public abstract class Student{
 
     public int getAttack() {
         return attack;
+    }
+
+    public int getDefense() {
+        return defense;
+    }
+
+    public double getGaugeBar() {
+        return gaugeBar;
+    }
+
+    public void applyAttackBuff(int amount) {
+        this.attack = Math.max(0, this.attack + amount);
+    }
+
+    public void applyDefenseBuff(int amount) {
+        this.defense = Math.max(0, this.defense + amount);
     }
 
     public List<Skill> getSkills() {

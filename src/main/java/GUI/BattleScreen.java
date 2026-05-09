@@ -1,11 +1,11 @@
 package GUI;
 
 import Application.Main;
-import Components.Characters.GenericStudent;
-import Components.Characters.Student;
+import Components.Student;
 import Components.Element;
-import Components.Skills.BasicSkill;
 import Components.Skills.Skill;
+import Components.Skills.TargetMode;
+import Components.Skills.TargetSide;
 import Logic.GameManager;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
@@ -280,28 +280,25 @@ public class BattleScreen {
         skillBar.getChildren().clear();
 
         for (Skill sk : s.getSkills()) {
-            if (!(sk instanceof BasicSkill)) continue;
-            BasicSkill bs   = (BasicSkill) sk;
-            boolean    rdy  = bs.isReady();
+            boolean rdy = sk.isReady();
 
-            Button btn = new Button(bs.getName() + (rdy ? "" : "  [" + bs.getCurrentCoolDown() + "]"));
+            Button btn = new Button(sk.getName() + (rdy ? "" : "  [" + sk.getCurrentCoolDown() + "]"));
 
             if (rdy) {
-                btn.setStyle(skillBtnStyle(bs.getElement()));
-                final BasicSkill captured = bs;
+                btn.setStyle(skillBtnStyle(sk.getElement()));
+                final Skill captured = sk;
                 btn.setOnAction(e -> onSkillSelected(s, captured));
             } else {
                 btn.setStyle(skillBtnOffStyle());
                 btn.setDisable(true);
             }
 
-            // Tooltip shown on hover
             String tt =
-                bs.getName()     + "\n" +
-                "Damage:  "      + bs.getBaseDamage()                              + "\n" +
-                "Type:    "      + bs.getElement().name()                          + "\n" +
-                "Target:  "      + (bs.isAoe() ? "All Enemies (AoE)" : "Single Target") +
-                (rdy ? "" : "\nCooldown: " + bs.getCurrentCoolDown() + " turn(s)");
+                sk.getName() + "\n" +
+                sk.getDescription() + "\n" +
+                "Type:    " + sk.getElement().name() + "\n" +
+                "Target:  " + targetLabel(sk) +
+                (rdy ? "" : "\nCooldown: " + sk.getCurrentCoolDown() + " action(s)");
 
             Tooltip tooltip = new Tooltip(tt);
             tooltip.setStyle("-fx-font-size: 12px; -fx-font-family: 'Monospace';");
@@ -312,30 +309,39 @@ public class BattleScreen {
         }
     }
 
-    private void onSkillSelected(Student attacker, BasicSkill skill) {
+    private void onSkillSelected(Student attacker, Skill skill) {
         skillBar.setVisible(false);
-        targetTeam = playerTeam.contains(attacker) ? enemyTeam : playerTeam;
 
-        if (skill.isAoe()) {
-            List<Student> targets = new ArrayList<>();
-            for (Student e : targetTeam) if (e.getCurrentHp() > 0) targets.add(e);
-            executeSkill(attacker, skill, targets);
-        } else {
-            state = BattleState.PLAYER_CHOOSING_TARGET;
-            int actingPlayer = playerTeam.contains(attacker) ? 1 : 2;
-            statusLabel.setText("Player " + actingPlayer + ": Click a target!");
+        List<Student> side = resolveTargetSide(attacker, skill.getTargetSide());
+        targetTeam = (skill.getTargetMode() == TargetMode.SINGLE || skill.getTargetMode() == TargetMode.AOE) ? side : null;
 
-            for (Student t : targetTeam) {
-                if (t.getCurrentHp() <= 0) continue;
-                VBox panel = panelMap.get(t);
-                final Student captured = t;
-                panel.setOnMouseClicked(ev -> {
-                    clearTargetMode();
-                    executeSkill(attacker, skill, Collections.singletonList(captured));
-                });
-            }
-            refreshAllPanels();
+        if (skill.getTargetMode() == TargetMode.SELF) {
+            executeSkill(attacker, skill, Collections.singletonList(attacker));
+            return;
         }
+
+        if (skill.getTargetMode() == TargetMode.AOE) {
+            List<Student> targets = new ArrayList<>();
+            for (Student e : side) if (e.getCurrentHp() > 0) targets.add(e);
+            executeSkill(attacker, skill, targets);
+            return;
+        }
+
+        // SINGLE target selection
+        state = BattleState.PLAYER_CHOOSING_TARGET;
+        int actingPlayer = playerTeam.contains(attacker) ? 1 : 2;
+        statusLabel.setText("Player " + actingPlayer + ": Click a target!");
+
+        for (Student t : side) {
+            if (t.getCurrentHp() <= 0) continue;
+            VBox panel = panelMap.get(t);
+            final Student captured = t;
+            panel.setOnMouseClicked(ev -> {
+                clearTargetMode();
+                executeSkill(attacker, skill, Collections.singletonList(captured));
+            });
+        }
+        refreshAllPanels();
     }
 
     private void clearTargetMode() {
@@ -343,39 +349,33 @@ public class BattleScreen {
         for (Student s : allStudents) panelMap.get(s).setOnMouseClicked(null);
     }
 
-    private void executeSkill(Student attacker, BasicSkill skill, List<Student> targets) {
-        String aoeTag = skill.isAoe() ? " [AoE]" : "";
+    private void executeSkill(Student attacker, Skill skill, List<Student> targets) {
+        String aoeTag = skill.getTargetMode() == TargetMode.AOE ? " [AoE]" : "";
         log(">> " + attacker.getName() + " uses [" + skill.getName() + "]" + aoeTag);
 
-        for (Student target : targets) {
-            if (target.getCurrentHp() <= 0) continue;
-
-            double bonus   = skill.calculateElementBonusAgainst(target.getElement());
-            int    rawDmg  = (int) ((attacker.getAttack() + skill.getBaseDamage()) * bonus);
-            int    dealt   = target.takeDamage(rawDmg);
-
-            // Effectiveness line (shown per target, but only when multiplier != x1)
-            String eff = effectivenessLabel(bonus);
-            if (eff != null) {
-                log("   " + target.getName() + ": " + eff + " (x" + formatMultiplier(bonus) + ")");
-            }
-
-            if (bonus > 0) {
-                log("   " + target.getName() + " took " + dealt + " dmg"
-                    + "  [" + target.getCurrentHp() + "/" + target.getMaxHp() + " HP]");
-                if (target.getCurrentHp() == 0) {
-                    log("   " + target.getName() + " has been DEFEATED!");
+        if (skill.usesElementMultiplier()) {
+            for (Student target : targets) {
+                if (target.getCurrentHp() <= 0) continue;
+                double bonus = skill.calculateElementBonusAgainst(target.getElement());
+                String eff = effectivenessLabel(bonus);
+                if (eff != null) {
+                    log("   " + target.getName() + ": " + eff + " (x" + formatMultiplier(bonus) + ")");
                 }
+            }
+        }
+
+        List<String> lines = skill.execute(attacker, targets);
+        for (String line : lines) log(line);
+
+        for (Student target : targets) {
+            if (target.getCurrentHp() == 0) {
+                log("   " + target.getName() + " has been DEFEATED!");
             }
         }
 
         // Apply cooldown and reset gauge
         skill.use();
-        for (Skill sk : attacker.getSkills()) {
-            if (sk instanceof BasicSkill && sk != skill) {
-                ((BasicSkill) sk).tickCoolDown();
-            }
-        }
+        tickAllCoolDownsExcept(skill);
         attacker.resetAttackBar();
 
         activeStudent = null;
@@ -389,6 +389,37 @@ public class BattleScreen {
         } else {
             gameLoop.play();
         }
+    }
+
+    private void tickAllCoolDownsExcept(Skill justUsed) {
+        for (Student s : allStudents) {
+            for (Skill sk : s.getSkills()) {
+                if (sk == justUsed) continue;
+                sk.tickCoolDown();
+            }
+        }
+    }
+
+    private List<Student> resolveTargetSide(Student caster, TargetSide side) {
+        if (side == TargetSide.SELF) return Collections.singletonList(caster);
+        boolean casterIsP1 = playerTeam.contains(caster);
+        if (side == TargetSide.ALLY) return casterIsP1 ? playerTeam : enemyTeam;
+        return casterIsP1 ? enemyTeam : playerTeam;
+    }
+
+    private String targetLabel(Skill sk) {
+        String mode = switch (sk.getTargetMode()) {
+            case SELF -> "Self";
+            case SINGLE -> "Single";
+            case AOE -> "All";
+        };
+        String side = switch (sk.getTargetSide()) {
+            case SELF -> "Self";
+            case ALLY -> "Ally";
+            case ENEMY -> "Enemy";
+        };
+        if (sk.getTargetMode() == TargetMode.SELF || sk.getTargetSide() == TargetSide.SELF) return "Self";
+        return mode + " " + side;
     }
 
     private String effectivenessLabel(double mult) {
@@ -432,13 +463,7 @@ public class BattleScreen {
             hpTextMap.get(s).setText(s.getCurrentHp() + " / " + s.getMaxHp() + " HP");
 
             // Gauge bar
-            // GenericStudent exposes getGaugeBar(); other subclasses fall back to binary display.
-            double gaugeRatio;
-            if (s instanceof GenericStudent) {
-                gaugeRatio = Math.min(1.0, ((GenericStudent) s).getGaugeBar() / 100.0);
-            } else {
-                gaugeRatio = s.isTurnReady() ? 1.0 : 0.0;
-            }
+            double gaugeRatio = Math.min(1.0, s.getGaugeBar() / 100.0);
             gaugeFillMap.get(s).setWidth(Math.max(0, BAR_W * gaugeRatio));
 
             // Panel border / highlight

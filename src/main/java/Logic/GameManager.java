@@ -2,7 +2,7 @@ package Logic;
 
 // Manages UI and handle clicks
 
-import Components.Characters.Student;
+import Components.Student;
 
 import java.util.ArrayList;
 import java.util.List;
