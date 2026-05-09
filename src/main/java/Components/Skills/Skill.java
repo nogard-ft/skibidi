@@ -2,6 +2,9 @@ package Components.Skills;
 
 import Components.Element;
 import Components.ElementEffect;
+import Components.Characters.Student;
+
+import java.util.List;
 
 // Interface && Inheritance
 public abstract class Skill implements ElementEffect {
@@ -61,5 +64,28 @@ public abstract class Skill implements ElementEffect {
     public boolean isReady() {
         return currentCoolDown == 0;
     }
+
+    public void use() {
+        currentCoolDown = coolDown;
+    }
+
+    public void tickCoolDown() {
+        if (currentCoolDown > 0) currentCoolDown--;
+    }
+
+    /** Whether this skill uses element multipliers and should log effectiveness per target. */
+    public boolean usesElementMultiplier() {
+        return false;
+    }
+
+    public abstract TargetSide getTargetSide();
+
+    public abstract TargetMode getTargetMode();
+
+    /**
+     * Execute the skill effect. Implementations should mutate Students (damage/heal/buffs)
+     * and return log lines describing what happened (one or more lines).
+     */
+    public abstract List<String> execute(Student caster, List<Student> targets);
 
 }
