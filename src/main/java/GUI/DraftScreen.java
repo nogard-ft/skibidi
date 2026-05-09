@@ -26,10 +26,15 @@ public class DraftScreen {
     private final List<Student> roster;
 
     private final Set<Student>       selected = new LinkedHashSet<>();
+    private final Set<Student>       drafted  = new HashSet<>();
     private final Map<Student, VBox> cardMap  = new HashMap<>();
 
     private Label  selectionLabel;
     private Button confirmBtn;
+
+    private int   draftingPlayer = 1; // 1 then 2
+    private Label headerTitle;
+    private Label headerSub;
 
     public DraftScreen(Main app, GameManager gameManager) {
         this.app         = app;
@@ -52,16 +57,17 @@ public class DraftScreen {
     // ═══════════════════════════════════════════════════════════════════
 
     private HBox buildHeader() {
-        Label title = new Label("SELECT YOUR TEAM");
-        title.setStyle(
+        headerTitle = new Label();
+        headerTitle.setStyle(
             "-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #FFD700; " +
             "-fx-font-family: 'Monospace';"
         );
 
-        Label sub = new Label("Choose 3 students to battle for you");
-        sub.setStyle("-fx-font-size: 13px; -fx-text-fill: #888899;");
+        headerSub = new Label();
+        headerSub.setStyle("-fx-font-size: 13px; -fx-text-fill: #888899;");
+        refreshHeader();
 
-        VBox titleBox = new VBox(4, title, sub);
+        VBox titleBox = new VBox(4, headerTitle, headerSub);
         titleBox.setAlignment(Pos.CENTER_LEFT);
 
         HBox legend = buildLegend();
@@ -177,8 +183,12 @@ public class DraftScreen {
         card.setUserData(badge);
 
         // Hover
-        card.setOnMouseEntered(e -> { if (!selected.contains(s)) card.setStyle(cardHover(s.getElement())); });
-        card.setOnMouseExited(e  -> { if (!selected.contains(s)) card.setStyle(cardDefault(s.getElement())); });
+        card.setOnMouseEntered(e -> {
+            if (!drafted.contains(s) && !selected.contains(s)) card.setStyle(cardHover(s.getElement()));
+        });
+        card.setOnMouseExited(e  -> {
+            if (!drafted.contains(s) && !selected.contains(s)) card.setStyle(cardDefault(s.getElement()));
+        });
 
         // Click to toggle
         card.setOnMouseClicked(e -> toggleSelection(s));
@@ -206,7 +216,8 @@ public class DraftScreen {
         confirmBtn = new Button("CONFIRM  →");
         confirmBtn.setDisable(true);
         confirmBtn.setStyle(btnOff());
-        confirmBtn.setOnAction(e -> startBattle());
+        confirmBtn.setOnAction(e -> confirmDraft());
+        refreshHeader();
 
         HBox footer = new HBox(24, selectionLabel, confirmBtn);
         footer.setAlignment(Pos.CENTER);
@@ -223,6 +234,8 @@ public class DraftScreen {
     // ═══════════════════════════════════════════════════════════════════
 
     private void toggleSelection(Student s) {
+        if (drafted.contains(s)) return;
+
         VBox  card  = cardMap.get(s);
         Label badge = (Label) card.getUserData();
 
@@ -232,6 +245,7 @@ public class DraftScreen {
             card.setStyle(cardDefault(s.getElement()));
         } else if (selected.size() < 3) {
             selected.add(s);
+            badge.setText("✓  SELECTED");
             badge.setVisible(true);
             card.setStyle(cardSelected());
         }
@@ -259,17 +273,41 @@ public class DraftScreen {
         }
     }
 
-    private void startBattle() {
-        // Player's 3 picks
-        for (Student s : selected) gameManager.addStudentToTeam(s, 1);
+    private void confirmDraft() {
+        // Commit the current player's 3 picks
+        for (Student s : selected) gameManager.addStudentToTeam(s, draftingPlayer);
 
-        // AI randomly picks 3 from the remaining pool
-        List<Student> remaining = new ArrayList<>(roster);
-        remaining.removeAll(selected);
-        Collections.shuffle(remaining);
-        for (int i = 0; i < 3; i++) gameManager.addStudentToTeam(remaining.get(i), 2);
+        // Lock picked cards so the next player can't take them
+        for (Student s : selected) {
+            drafted.add(s);
+            VBox card = cardMap.get(s);
+            Label badge = (Label) card.getUserData();
+            badge.setText(draftingPlayer == 1 ? "P1 PICK" : "P2 PICK");
+            badge.setVisible(true);
+            card.setOpacity(0.45);
+            card.setStyle(cardDrafted());
+        }
 
-        app.showBattleScreen();
+        selected.clear();
+        updateFooter();
+
+        if (draftingPlayer == 1) {
+            draftingPlayer = 2;
+            refreshHeader();
+        } else {
+            app.showBattleScreen();
+        }
+    }
+
+    private void refreshHeader() {
+        if (headerTitle == null || headerSub == null) return;
+
+        headerTitle.setText("PLAYER " + draftingPlayer + " - SELECT YOUR TEAM");
+        headerSub.setText("Player " + draftingPlayer + ": Choose 3 students");
+
+        if (confirmBtn != null) {
+            confirmBtn.setText(draftingPlayer == 1 ? "CONFIRM P1  →" : "CONFIRM P2  →");
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -297,6 +335,13 @@ public class DraftScreen {
                "-fx-border-radius: 10; -fx-background-radius: 10; " +
                "-fx-cursor: hand; " +
                "-fx-effect: dropshadow(gaussian, #FFD700AA, 12, 0.4, 0, 0);";
+    }
+
+    private String cardDrafted() {
+        return "-fx-background-color: #0B0B14; " +
+               "-fx-border-color: #2A2A2A; -fx-border-width: 2; " +
+               "-fx-border-radius: 10; -fx-background-radius: 10; " +
+               "-fx-cursor: default;";
     }
 
     private String btnOn() {

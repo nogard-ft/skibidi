@@ -28,6 +28,8 @@ public class Main extends Application {
     }
 
     public void showDraftScreen(){
+        // Start a fresh game each time we go back to drafting.
+        this.gameManager = new GameManager();
         DraftScreen draft = new DraftScreen(this, gameManager);
         Scene scene = new Scene(draft.getView(), 1200, 800);
         primaryStage.setScene(scene);

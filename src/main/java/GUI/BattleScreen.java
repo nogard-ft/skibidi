@@ -29,7 +29,7 @@ import java.util.*;
 public class BattleScreen {
 
     private enum BattleState {
-        TICKING, PLAYER_CHOOSING_SKILL, PLAYER_CHOOSING_TARGET, AI_TURN, GAME_OVER
+        TICKING, PLAYER_CHOOSING_SKILL, PLAYER_CHOOSING_TARGET, GAME_OVER
     }
 
     // ─── Core references ──────────────────────────────────────────────
@@ -50,6 +50,7 @@ public class BattleScreen {
     private Timeline    gameLoop;
     private BattleState state    = BattleState.TICKING;
     private Student     activeStudent;
+    private List<Student> targetTeam; // set only while choosing a target
 
     // ─── Shared UI nodes ──────────────────────────────────────────────
     private TextArea battleLog;
@@ -91,8 +92,8 @@ public class BattleScreen {
     // ═══════════════════════════════════════════════════════════════════
 
     private VBox buildBattleLayout() {
-        // Enemy section (top)
-        Label enemyTitle = sectionHeading("ENEMY TEAM");
+        // Player 2 section (top)
+        Label enemyTitle = sectionHeading("PLAYER 2 TEAM");
         HBox  enemyRow   = buildTeamRow(enemyTeam);
         VBox  enemySec   = new VBox(5, enemyTitle, enemyRow);
         enemySec.setPadding(new Insets(10, 20, 8, 20));
@@ -120,8 +121,8 @@ public class BattleScreen {
             "-fx-padding: 5 10; -fx-background-color: #0A0A18;"
         );
 
-        // Player section (bottom)
-        Label playerTitle = sectionHeading("YOUR TEAM");
+        // Player 1 section (bottom)
+        Label playerTitle = sectionHeading("PLAYER 1 TEAM");
         HBox  playerRow   = buildTeamRow(playerTeam);
         VBox  playerSec   = new VBox(5, playerTitle, playerRow);
         playerSec.setPadding(new Insets(8, 20, 10, 20));
@@ -264,17 +265,11 @@ public class BattleScreen {
 
     private void handleTurn(Student s) {
         refreshAllPanels();
-        if (playerTeam.contains(s)) {
-            state = BattleState.PLAYER_CHOOSING_SKILL;
-            statusLabel.setText(s.getName() + "'s turn!  Choose a skill.");
-            populateSkillBar(s);
-            skillBar.setVisible(true);
-        } else {
-            state = BattleState.AI_TURN;
-            statusLabel.setText("Enemy " + s.getName() + " is acting...");
-            Timeline delay = new Timeline(new KeyFrame(Duration.millis(860), ev -> executeAI(s)));
-            delay.play();
-        }
+        int actingPlayer = playerTeam.contains(s) ? 1 : 2;
+        state = BattleState.PLAYER_CHOOSING_SKILL;
+        statusLabel.setText("Player " + actingPlayer + " - " + s.getName() + "'s turn!  Choose a skill.");
+        populateSkillBar(s);
+        skillBar.setVisible(true);
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -319,22 +314,24 @@ public class BattleScreen {
 
     private void onSkillSelected(Student attacker, BasicSkill skill) {
         skillBar.setVisible(false);
+        targetTeam = playerTeam.contains(attacker) ? enemyTeam : playerTeam;
 
         if (skill.isAoe()) {
             List<Student> targets = new ArrayList<>();
-            for (Student e : enemyTeam) if (e.getCurrentHp() > 0) targets.add(e);
+            for (Student e : targetTeam) if (e.getCurrentHp() > 0) targets.add(e);
             executeSkill(attacker, skill, targets);
         } else {
             state = BattleState.PLAYER_CHOOSING_TARGET;
-            statusLabel.setText("Click an enemy to target!");
+            int actingPlayer = playerTeam.contains(attacker) ? 1 : 2;
+            statusLabel.setText("Player " + actingPlayer + ": Click a target!");
 
-            for (Student enemy : enemyTeam) {
-                if (enemy.getCurrentHp() <= 0) continue;
-                VBox panel = panelMap.get(enemy);
-                final Student t = enemy;
+            for (Student t : targetTeam) {
+                if (t.getCurrentHp() <= 0) continue;
+                VBox panel = panelMap.get(t);
+                final Student captured = t;
                 panel.setOnMouseClicked(ev -> {
                     clearTargetMode();
-                    executeSkill(attacker, skill, Collections.singletonList(t));
+                    executeSkill(attacker, skill, Collections.singletonList(captured));
                 });
             }
             refreshAllPanels();
@@ -342,41 +339,8 @@ public class BattleScreen {
     }
 
     private void clearTargetMode() {
-        for (Student enemy : enemyTeam) panelMap.get(enemy).setOnMouseClicked(null);
-    }
-
-    private void executeAI(Student attacker) {
-        List<Skill> readySkills = new ArrayList<>();
-        for (Skill sk : attacker.getSkills()) if (sk.isReady()) readySkills.add(sk);
-
-        List<Student> aliveTargets = new ArrayList<>();
-        for (Student t : playerTeam) if (t.getCurrentHp() > 0) aliveTargets.add(t);
-
-        if (readySkills.isEmpty() || aliveTargets.isEmpty()) {
-            attacker.resetAttackBar();
-            activeStudent = null;
-            state = BattleState.TICKING;
-            gameLoop.play();
-            return;
-        }
-
-        Skill chosen = readySkills.get((int) (Math.random() * readySkills.size()));
-        if (!(chosen instanceof BasicSkill)) {
-            attacker.resetAttackBar();
-            state = BattleState.TICKING;
-            gameLoop.play();
-            return;
-        }
-        BasicSkill bs = (BasicSkill) chosen;
-
-        List<Student> targets;
-        if (bs.isAoe()) {
-            targets = aliveTargets;
-        } else {
-            targets = Collections.singletonList(
-                aliveTargets.get((int) (Math.random() * aliveTargets.size())));
-        }
-        executeSkill(attacker, bs, targets);
+        targetTeam = null;
+        for (Student s : allStudents) panelMap.get(s).setOnMouseClicked(null);
     }
 
     private void executeSkill(Student attacker, BasicSkill skill, List<Student> targets) {
@@ -390,16 +354,10 @@ public class BattleScreen {
             int    rawDmg  = (int) ((attacker.getAttack() + skill.getBaseDamage()) * bonus);
             int    dealt   = target.takeDamage(rawDmg);
 
-            // Type-advantage messages
-            if (bonus >= 2.0) {
-                log("   SUPER EFFECTIVE!  " + attacker.getElement() + " > " + target.getElement()
-                    + "  (x" + bonus + ")");
-            } else if (bonus == 0.0) {
-                log("   " + target.getName() + " is IMMUNE!  ("
-                    + target.getElement() + " negates " + attacker.getElement() + ")");
-            } else if (bonus < 1.0) {
-                log("   Not very effective  (" + attacker.getElement() + " vs " + target.getElement()
-                    + "  x" + bonus + ")");
+            // Effectiveness line (shown per target, but only when multiplier != x1)
+            String eff = effectivenessLabel(bonus);
+            if (eff != null) {
+                log("   " + target.getName() + ": " + eff + " (x" + formatMultiplier(bonus) + ")");
             }
 
             if (bonus > 0) {
@@ -433,6 +391,33 @@ public class BattleScreen {
         }
     }
 
+    private String effectivenessLabel(double mult) {
+        // Comparisons are tolerant because multipliers can arrive as doubles.
+        if (approx(mult, 1.0)) return null;          // don't show x1
+        if (approx(mult, 0.0)) return "immune";
+        if (approx(mult, 0.25)) return "just a scratch";
+        if (approx(mult, 0.5)) return "not effective";
+        if (approx(mult, 1.5)) return "effective";
+        if (approx(mult, 2.0)) return "very effective";
+
+        // Fallback for any unexpected multiplier values.
+        return mult > 1.0 ? "effective" : "not effective";
+    }
+
+    private String formatMultiplier(double mult) {
+        if (approx(mult, 0.0)) return "0";
+        if (approx(mult, 0.25)) return "0.25";
+        if (approx(mult, 0.5)) return "0.5";
+        if (approx(mult, 1.0)) return "1";
+        if (approx(mult, 1.5)) return "1.5";
+        if (approx(mult, 2.0)) return "2";
+        return String.format(Locale.US, "%.2f", mult).replaceAll("0+$", "").replaceAll("\\.$", "");
+    }
+
+    private boolean approx(double a, double b) {
+        return Math.abs(a - b) < 1e-9;
+    }
+
     // ═══════════════════════════════════════════════════════════════════
     //  UI refresh
     // ═══════════════════════════════════════════════════════════════════
@@ -464,7 +449,7 @@ public class BattleScreen {
             } else if (s == activeStudent) {
                 panel.setStyle(panelActiveStyle());
                 panel.setOpacity(1.0);
-            } else if (state == BattleState.PLAYER_CHOOSING_TARGET && enemyTeam.contains(s)) {
+            } else if (state == BattleState.PLAYER_CHOOSING_TARGET && targetTeam != null && targetTeam.contains(s)) {
                 panel.setStyle(panelTargetStyle());
                 panel.setOpacity(1.0);
             } else {
@@ -478,14 +463,17 @@ public class BattleScreen {
         state = BattleState.GAME_OVER;
         gameLoop.stop();
 
-        boolean playerWon = enemyTeam.stream().allMatch(s -> s.getCurrentHp() == 0);
+        boolean p1Alive = playerTeam.stream().anyMatch(s -> s.getCurrentHp() > 0);
+        boolean p2Alive = enemyTeam.stream().anyMatch(s -> s.getCurrentHp() > 0);
+        int winner = p1Alive && !p2Alive ? 1 : (!p1Alive && p2Alive ? 2 : 0);
 
-        gameOverHeading.setText(playerWon ? "VICTORY!" : "DEFEAT...");
+        boolean p1Won = winner == 1;
+        gameOverHeading.setText(winner == 0 ? "GAME OVER" : ("PLAYER " + winner + " WINS!"));
         gameOverHeading.setStyle("-fx-font-size: 62px; -fx-font-weight: bold; -fx-text-fill: "
-            + (playerWon ? "#FFD700" : "#E74C3C") + ";");
-        gameOverSub.setText(playerWon ? "Your team conquered the enemy!" : "Your team has fallen...");
+            + (p1Won ? "#FFD700" : "#E74C3C") + ";");
+        gameOverSub.setText(winner == 0 ? "No winner could be determined." : ("Player " + winner + " is victorious."));
 
-        log(playerWon ? "=== PLAYER WINS ===" : "=== ENEMY WINS ===");
+        log(winner == 0 ? "=== GAME OVER ===" : ("=== PLAYER " + winner + " WINS ==="));
         gameOverOverlay.setVisible(true);
     }
 
@@ -497,11 +485,11 @@ public class BattleScreen {
         log("=== BATTLE START ===");
         StringJoiner pj = new StringJoiner(", ");
         for (Student s : playerTeam) pj.add(s.getName());
-        log("Your team:   " + pj);
+        log("Player 1:    " + pj);
 
         StringJoiner ej = new StringJoiner(", ");
         for (Student s : enemyTeam) ej.add(s.getName());
-        log("Enemy team:  " + ej);
+        log("Player 2:    " + ej);
         log("---");
     }
 
