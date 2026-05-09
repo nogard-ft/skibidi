@@ -1,6 +1,6 @@
 package Components.Skills;
 
-import Components.Characters.Student;
+import Components.Student;
 import Components.Element;
 
 import java.util.ArrayList;
@@ -9,14 +9,12 @@ import java.util.List;
 public class AttackBuffSkill extends Skill {
 
     private final int amount;
-    private final int turns;
     private final boolean aoe;
 
     public AttackBuffSkill(String name, String description, Element element,
-                           int coolDown, int amount, int turns, boolean aoe) {
+                           int coolDown, int amount, boolean aoe) {
         super(name, description, element, coolDown);
         this.amount = amount;
-        this.turns = turns;
         this.aoe = aoe;
     }
 
@@ -35,10 +33,9 @@ public class AttackBuffSkill extends Skill {
         List<String> lines = new ArrayList<>();
         for (Student target : targets) {
             if (target.getCurrentHp() <= 0) continue;
-            target.applyAttackBuff(amount, turns);
-            lines.add("   " + target.getName() + " gains ATK +" + amount + " for " + turns + " action(s)");
+            target.applyAttackBuff(amount);
+            lines.add("   " + target.getName() + " gains ATK +" + amount);
         }
         return lines;
     }
 }
-

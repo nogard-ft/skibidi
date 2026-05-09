@@ -1,6 +1,6 @@
 package Components.Skills;
 
-import Components.Characters.Student;
+import Components.Student;
 import Components.Element;
 
 import java.util.ArrayList;
@@ -41,7 +41,7 @@ public class AoeAttackSkill extends Skill {
         for (Student target : targets) {
             if (target.getCurrentHp() <= 0) continue;
             double mult = calculateElementBonusAgainst(target.getElement());
-            int rawDmg = (int) ((caster.getEffectiveAttack() + baseDamage) * mult);
+            int rawDmg = (int) ((caster.getAttack() + baseDamage) * mult);
             int dealt = target.takeDamage(rawDmg);
             if (mult > 0) {
                 lines.add("   " + target.getName() + " took " + dealt + " dmg"
@@ -51,4 +51,3 @@ public class AoeAttackSkill extends Skill {
         return lines;
     }
 }
-

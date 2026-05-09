@@ -1,8 +1,7 @@
 package GUI;
 
 import Application.Main;
-import Components.Characters.GenericStudent;
-import Components.Characters.Student;
+import Components.Student;
 import Components.Element;
 import Components.Skills.Skill;
 import Components.Skills.TargetMode;
@@ -377,7 +376,6 @@ public class BattleScreen {
         // Apply cooldown and reset gauge
         skill.use();
         tickAllCoolDownsExcept(skill);
-        tickAllStatusEffects();
         attacker.resetAttackBar();
 
         activeStudent = null;
@@ -400,10 +398,6 @@ public class BattleScreen {
                 sk.tickCoolDown();
             }
         }
-    }
-
-    private void tickAllStatusEffects() {
-        for (Student s : allStudents) s.tickStatusEffects();
     }
 
     private List<Student> resolveTargetSide(Student caster, TargetSide side) {
@@ -469,13 +463,7 @@ public class BattleScreen {
             hpTextMap.get(s).setText(s.getCurrentHp() + " / " + s.getMaxHp() + " HP");
 
             // Gauge bar
-            // GenericStudent exposes getGaugeBar(); other subclasses fall back to binary display.
-            double gaugeRatio;
-            if (s instanceof GenericStudent) {
-                gaugeRatio = Math.min(1.0, ((GenericStudent) s).getGaugeBar() / 100.0);
-            } else {
-                gaugeRatio = s.isTurnReady() ? 1.0 : 0.0;
-            }
+            double gaugeRatio = Math.min(1.0, s.getGaugeBar() / 100.0);
             gaugeFillMap.get(s).setWidth(Math.max(0, BAR_W * gaugeRatio));
 
             // Panel border / highlight

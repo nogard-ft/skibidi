@@ -2,7 +2,7 @@ package Components.Skills;
 
 import Components.Element;
 import Components.ElementEffect;
-import Components.Characters.Student;
+import Components.Student;
 
 import java.util.List;
 

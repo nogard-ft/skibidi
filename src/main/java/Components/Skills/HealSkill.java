@@ -1,6 +1,6 @@
 package Components.Skills;
 
-import Components.Characters.Student;
+import Components.Student;
 import Components.Element;
 
 import java.util.ArrayList;

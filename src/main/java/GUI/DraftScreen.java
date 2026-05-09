@@ -1,7 +1,7 @@
 package GUI;
 
 import Application.Main;
-import Components.Characters.Student;
+import Components.Student;
 import Components.Element;
 import Logic.GameManager;
 import javafx.geometry.Insets;
@@ -71,10 +71,13 @@ public class DraftScreen {
         titleBox.setAlignment(Pos.CENTER_LEFT);
 
         HBox legend = buildLegend();
+        VBox chart  = buildElementChart();
 
         HBox header = new HBox(titleBox);
         HBox.setHgrow(titleBox, Priority.ALWAYS);
-        header.getChildren().add(legend);
+        VBox right = new VBox(8, legend, chart);
+        right.setAlignment(Pos.CENTER_RIGHT);
+        header.getChildren().add(right);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(16, 24, 12, 24));
         header.setStyle(
@@ -93,6 +96,55 @@ public class DraftScreen {
             legendChip("BrainRotted",  "#9B59B6", "BrainRotted  >  Bully")
         );
         return box;
+    }
+
+    private VBox buildElementChart() {
+        Label heading = new Label("ELEMENT CHART");
+        heading.setStyle(
+            "-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #666677; " +
+            "-fx-font-family: 'Monospace'; -fx-letter-spacing: 1.5;"
+        );
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(4);
+
+        // Based on Components.Skills.Skill#calculateElementBonusAgainst()
+        grid.add(chartRow("Bully", "#E74C3C", "Nerd", "#3498DB", "x2",    "#FFD700"), 0, 0);
+        grid.add(chartRow("Nerd",  "#3498DB", "BrainRotted", "#9B59B6", "x1.5", "#FFD700"), 0, 1);
+        grid.add(chartRow("BrainRotted", "#9B59B6", "Bully", "#E74C3C", "x2", "#FFD700"), 0, 2);
+
+        grid.add(chartRow("Nerd", "#3498DB", "Bully", "#E74C3C", "x0.5", "#AAAAAA"), 0, 3);
+        grid.add(chartRow("Bully", "#E74C3C", "BrainRotted", "#9B59B6", "x0.25", "#AAAAAA"), 0, 4);
+        grid.add(chartRow("BrainRotted", "#9B59B6", "Nerd", "#3498DB", "x0 (immune)", "#AAAAAA"), 0, 5);
+
+        VBox box = new VBox(6, heading, grid);
+        box.setAlignment(Pos.CENTER_RIGHT);
+        box.setPadding(new Insets(6, 10, 6, 10));
+        box.setStyle(
+            "-fx-background-color: #080814; " +
+            "-fx-border-color: #2A2A44; -fx-border-width: 1; " +
+            "-fx-background-radius: 6; -fx-border-radius: 6;"
+        );
+        return box;
+    }
+
+    private HBox chartRow(String aName, String aColor, String bName, String bColor, String mult, String multColor) {
+        Label a = new Label(aName);
+        a.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: " + aColor + ";");
+
+        Label arrow = new Label("→");
+        arrow.setStyle("-fx-font-size: 11px; -fx-text-fill: #777788; -fx-font-family: 'Monospace';");
+
+        Label b = new Label(bName);
+        b.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: " + bColor + ";");
+
+        Label m = new Label(mult);
+        m.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: " + multColor + ";");
+
+        HBox row = new HBox(6, a, arrow, b, m);
+        row.setAlignment(Pos.CENTER_RIGHT);
+        return row;
     }
 
     private HBox legendChip(String name, String color, String advantage) {
