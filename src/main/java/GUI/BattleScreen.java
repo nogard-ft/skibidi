@@ -298,7 +298,8 @@ public class BattleScreen {
                 sk.getDescription() + "\n" +
                 "Type:    " + sk.getElement().name() + "\n" +
                 "Target:  " + targetLabel(sk) +
-                (rdy ? "" : "\nCooldown: " + sk.getCurrentCoolDown() + " action(s)");
+                "\nCooldown: " + sk.getCoolDown() + " action(s)" +
+                (rdy ? "" : "\nRemaining: " + sk.getCurrentCoolDown() + " action(s)");
 
             Tooltip tooltip = new Tooltip(tt);
             tooltip.setStyle("-fx-font-size: 12px; -fx-font-family: 'Monospace';");

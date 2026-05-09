@@ -279,7 +279,7 @@ public class DraftScreen {
         );
 
         // Stats
-        Label statsLabel = new Label("HP " + s.getMaxHp() + "   ATK " + s.getAttack());
+        Label statsLabel = new Label("HP " + s.getMaxHp() + "   ATK " + s.getAttack() + "   SPD " + s.getSpeed());
         statsLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: #555566;");
 
         // "SELECTED" badge, hidden by default
@@ -313,7 +313,7 @@ public class DraftScreen {
         Tooltip tt = new Tooltip(
             s.getName() + "  [" + s.getElement().name() + "]\n" +
             s.getDescription() + "\n" +
-            "HP: " + s.getMaxHp() + "   ATK: " + s.getAttack()
+            "HP: " + s.getMaxHp() + "   ATK: " + s.getAttack() + "   SPD: " + s.getSpeed()
         );
         tt.setStyle("-fx-font-size: 12px; -fx-font-family: 'Monospace';");
         tt.setShowDelay(Duration.millis(300));

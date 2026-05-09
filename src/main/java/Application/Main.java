@@ -22,7 +22,7 @@ public class Main extends Application {
 
         showDraftScreen();
 
-        primaryStage.setTitle("Super Duper Cool Game Title");
+        primaryStage.setTitle("เด็กยืดตีกัน");
         primaryStage.show();
 
     }

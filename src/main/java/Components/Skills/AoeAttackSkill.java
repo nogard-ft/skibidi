@@ -16,10 +16,6 @@ public class AoeAttackSkill extends Skill {
         this.baseDamage = baseDamage;
     }
 
-    public int getBaseDamage() {
-        return baseDamage;
-    }
-
     @Override
     public boolean usesElementMultiplier() {
         return true;

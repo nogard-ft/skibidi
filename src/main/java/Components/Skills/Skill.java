@@ -82,10 +82,6 @@ public abstract class Skill implements ElementEffect {
 
     public abstract TargetMode getTargetMode();
 
-    /**
-     * Execute the skill effect. Implementations should mutate Students (damage/heal/buffs)
-     * and return log lines describing what happened (one or more lines).
-     */
     public abstract List<String> execute(Student caster, List<Student> targets);
 
 }
