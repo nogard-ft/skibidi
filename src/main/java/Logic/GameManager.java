@@ -9,9 +9,12 @@ import java.util.List;
 
 public class GameManager {
 
+    private static final int MAX_TURNS = 200;
+
     private List<Student> player1Team = new ArrayList<>();
     private List<Student> player2Team = new ArrayList<>();
     private boolean isP1Turn = true;
+    private int turnCount = 0;
 
     public void addStudentToTeam(Student student, int player){
         if (player == 1 && player1Team.size() < 3) {
@@ -31,6 +34,14 @@ public class GameManager {
 
     public boolean isDraftFinished(){
         return player1Team.size()==3 && player2Team.size()==3;
+    }
+
+    public void incrementTurn() {
+        turnCount++;
+    }
+
+    public boolean isStalemate() {
+        return turnCount >= MAX_TURNS;
     }
 
     public boolean isGameOver(){

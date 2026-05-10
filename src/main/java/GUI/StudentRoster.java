@@ -85,10 +85,45 @@ public class StudentRoster {
                 new HealSkill("Cafeteria Feast", "Heals all allies", Element.Normie, 3, 40, true),
                 new SingleTargetAttackSkill("Slap", "Light single hit", Element.Normie, 0, 20)));
 
-        r.add(new Student("Speed Coach", "Speed buff tester", Element.Normie, 260, 50, 18, 65,
+        r.add(new Student("Normie Coach", "Speed buff tester", Element.Normie, 260, 50, 18, 65,
                 new SpeedBuffSkill("Warm Up", "Buff one ally speed", Element.Normie, 0, 20, false),
                 new SpeedBuffSkill("Team Sprint", "Buff all allies speed", Element.Normie, 3, 12, true),
                 new SingleTargetAttackSkill("Whistle Bonk", "Light hit", Element.Normie, 0, 18)));
+
+        r.add(new Student("Bully Berserker", "High ATK, low DEF brawler", Element.Bully, 290, 95, 10, 70,
+                new SingleTargetAttackSkill("Haymaker", "Massive single hit", Element.Bully, 0, 110),
+                new AoeAttackSkill("Rampage", "Hits all enemies hard", Element.Bully, 3, 80),
+                new AttackBuffSkill("Bloodlust", "Boost one ally attack", Element.Normie, 2, 22, false)));
+
+        r.add(new Student("Nerd Sniper", "Long-range single striker", Element.Nerd, 250, 80, 14, 85,
+                new SingleTargetAttackSkill("Targeted Analysis", "Precise single hit", Element.Nerd, 0, 70),
+                new SingleTargetAttackSkill("Critical Theory", "High-damage single hit", Element.Nerd, 2, 105),
+                new SpeedBuffSkill("Focus Mode", "Boost one ally speed", Element.Normie, 3, 18, false)));
+
+        r.add(new Student("Rot Jester", "Chaotic AoE spammer", Element.BrainRotted, 270, 68, 16, 88,
+                new AoeAttackSkill("Meme Bomb", "Hits all enemies", Element.BrainRotted, 0, 42),
+                new AoeAttackSkill("Sigma Wave", "Big AoE burst", Element.BrainRotted, 2, 78),
+                new SpeedBuffSkill("Riz Rush", "Boost all allies speed", Element.Normie, 3, 10, true)));
+
+        r.add(new Student("Normie Sentinel", "Pure tank with taunt aura", Element.Normie, 420, 45, 50, 38,
+                new DefenseBuffSkill("Iron Wall", "Buff all allies defense", Element.Normie, 0, 20, true),
+                new SingleTargetAttackSkill("Shield Bash", "Slow but solid hit", Element.Normie, 0, 30),
+                new HealSkill("Patch Up", "Small self heal", Element.Normie, 2, 40, false)));
+
+        r.add(new Student("Bully Provocateur", "Debuff + attack hybrid", Element.Bully, 305, 74, 22, 62,
+                new AttackBuffSkill("Taunt Flex", "Boost self attack", Element.Normie, 0, 25, false),
+                new AoeAttackSkill("Wedgie Spin", "Hits all enemies", Element.Bully, 2, 50),
+                new DefenseBuffSkill("Gang Up", "Buff all allies defense", Element.Normie, 3, 14, true)));
+
+        r.add(new Student("Nerd Archivist", "Full support specialist", Element.Nerd, 255, 48, 24, 68,
+                new HealSkill("Encyclopedia Heal", "Heals all allies", Element.Normie, 0, 30, true),
+                new AttackBuffSkill("Research Boost", "Buff all allies attack", Element.Normie, 2, 14, true),
+                new SpeedBuffSkill("Efficiency Protocol", "Buff all allies speed", Element.Normie, 3, 10, true)));
+
+        r.add(new Student("Rot Phantom", "Speedy assassin with sustain", Element.BrainRotted, 285, 78, 15, 98,
+                new SingleTargetAttackSkill("Ghost Hit", "Quick precise strike", Element.BrainRotted, 0, 60),
+                new HealSkill("Cope Heal", "Heals one ally", Element.Normie, 2, 48, false),
+                new SingleTargetAttackSkill("Delete Post", "Heavy finisher hit", Element.BrainRotted, 3, 100)));
 
         return r;
     }

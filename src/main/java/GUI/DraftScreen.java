@@ -14,7 +14,6 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.scene.text.Text;
 import javafx.util.Duration;
 
 import java.util.*;
@@ -251,16 +250,9 @@ public class DraftScreen {
     }
 
     private VBox buildCard(Student s) {
-        // Portrait: element-colored circle + first initial
-        Circle circle = new Circle(40);
-        circle.setFill(Color.web(elemColor(s.getElement())));
-        circle.setOpacity(0.88);
-
-        Text initial = new Text(s.getName().substring(0, 1).toUpperCase());
-        initial.setStyle("-fx-font-size: 30px; -fx-font-weight: bold; -fx-fill: white;");
-
-        StackPane portrait = new StackPane(circle, initial);
-        portrait.setPrefSize(86, 86);
+        // Portrait: procedural character avatar
+        StackPane portrait = new StackPane(StudentImage.generate(s));
+        portrait.setPrefSize(StudentImage.SIZE, StudentImage.SIZE);
 
         // Name
         Label nameLabel = new Label(s.getName());

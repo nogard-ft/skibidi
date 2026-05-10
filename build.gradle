@@ -11,6 +11,12 @@ repositories {
     mavenCentral()
 }
 
+processResources {
+    from('src/main/java') {
+        include 'resources/**'
+    }
+}
+
 dependencies {
     implementation 'org.openjfx:javafx-controls:24.0.1'
     implementation 'org.openjfx:javafx-fxml:24.0.1'

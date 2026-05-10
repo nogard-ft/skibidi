@@ -19,9 +19,8 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
+import javafx.scene.image.ImageView;
 import javafx.scene.shape.Rectangle;
-import javafx.scene.text.Text;
 import javafx.util.Duration;
 
 import java.util.*;
@@ -162,17 +161,11 @@ public class BattleScreen {
 
     private VBox buildStudentPanel(Student s) {
         // Portrait
-        Circle bg    = new Circle(42);
-        bg.setFill(Color.web(elemColor(s.getElement())));
-        bg.setStroke(Color.web(elemColor(s.getElement())));
-        bg.setStrokeWidth(2.5);
-        bg.setOpacity(0.85);
-
-        Text initials = new Text(s.getName().substring(0, 1).toUpperCase());
-        initials.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-fill: white;");
-
-        StackPane portrait = new StackPane(bg, initials);
-        portrait.setPrefSize(88, 88);
+        ImageView logo = StudentImage.generate(s);
+        logo.setFitWidth(80);
+        logo.setFitHeight(80);
+        StackPane portrait = new StackPane(logo);
+        portrait.setPrefSize(80, 80);
 
         // Labels
         Label nameLabel = new Label(s.getName());
@@ -350,6 +343,7 @@ public class BattleScreen {
     }
 
     private void executeSkill(Student attacker, Skill skill, List<Student> targets) {
+        SoundManager.playSkillUse();
         String aoeTag = skill.getTargetMode() == TargetMode.AOE ? " [AoE]" : "";
         log(">> " + attacker.getName() + " uses [" + skill.getName() + "]" + aoeTag);
 
@@ -369,6 +363,7 @@ public class BattleScreen {
 
         for (Student target : targets) {
             if (target.getCurrentHp() == 0) {
+                SoundManager.playDefeat();
                 log("   " + target.getName() + " has been DEFEATED!");
             }
         }
@@ -384,8 +379,12 @@ public class BattleScreen {
         state = BattleState.TICKING;
         refreshAllPanels();
 
+        gameManager.incrementTurn();
+
         if (gameManager.isGameOver()) {
-            showGameOver();
+            showGameOver(false);
+        } else if (gameManager.isStalemate()) {
+            showGameOver(true);
         } else {
             gameLoop.play();
         }
@@ -484,21 +483,28 @@ public class BattleScreen {
         }
     }
 
-    private void showGameOver() {
+    private void showGameOver(boolean stalemate) {
         state = BattleState.GAME_OVER;
         gameLoop.stop();
+        SoundManager.playVictory();
 
-        boolean p1Alive = playerTeam.stream().anyMatch(s -> s.getCurrentHp() > 0);
-        boolean p2Alive = enemyTeam.stream().anyMatch(s -> s.getCurrentHp() > 0);
-        int winner = p1Alive && !p2Alive ? 1 : (!p1Alive && p2Alive ? 2 : 0);
+        if (stalemate) {
+            gameOverHeading.setText("DRAW!");
+            gameOverHeading.setStyle("-fx-font-size: 62px; -fx-font-weight: bold; -fx-text-fill: #AAAAAA;");
+            gameOverSub.setText("Turn limit reached — no winner.");
+            log("=== DRAW — TURN LIMIT REACHED ===");
+        } else {
+            boolean p1Alive = playerTeam.stream().anyMatch(s -> s.getCurrentHp() > 0);
+            boolean p2Alive = enemyTeam.stream().anyMatch(s -> s.getCurrentHp() > 0);
+            int winner = p1Alive && !p2Alive ? 1 : (!p1Alive && p2Alive ? 2 : 0);
+            boolean p1Won = winner == 1;
+            gameOverHeading.setText(winner == 0 ? "GAME OVER" : ("PLAYER " + winner + " WINS!"));
+            gameOverHeading.setStyle("-fx-font-size: 62px; -fx-font-weight: bold; -fx-text-fill: "
+                + (p1Won ? "#FFD700" : "#E74C3C") + ";");
+            gameOverSub.setText(winner == 0 ? "No winner could be determined." : ("Player " + winner + " is victorious."));
+            log(winner == 0 ? "=== GAME OVER ===" : ("=== PLAYER " + winner + " WINS ==="));
+        }
 
-        boolean p1Won = winner == 1;
-        gameOverHeading.setText(winner == 0 ? "GAME OVER" : ("PLAYER " + winner + " WINS!"));
-        gameOverHeading.setStyle("-fx-font-size: 62px; -fx-font-weight: bold; -fx-text-fill: "
-            + (p1Won ? "#FFD700" : "#E74C3C") + ";");
-        gameOverSub.setText(winner == 0 ? "No winner could be determined." : ("Player " + winner + " is victorious."));
-
-        log(winner == 0 ? "=== GAME OVER ===" : ("=== PLAYER " + winner + " WINS ==="));
         gameOverOverlay.setVisible(true);
     }
 
@@ -507,6 +513,7 @@ public class BattleScreen {
     }
 
     private void logTeams() {
+        SoundManager.playBattleStart();
         log("=== BATTLE START ===");
         StringJoiner pj = new StringJoiner(", ");
         for (Student s : playerTeam) pj.add(s.getName());
