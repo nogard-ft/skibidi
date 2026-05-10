@@ -19,7 +19,7 @@ import java.util.List;
 public class GameManager {
 
     /** Maximum number of skill uses before the battle is declared a draw. */
-    private static final int MAX_TURNS = 200;
+    public static final int MAX_TURNS = 200;
 
     private List<Student> player1Team = new ArrayList<>();
     private List<Student> player2Team = new ArrayList<>();
