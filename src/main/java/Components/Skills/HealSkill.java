@@ -18,10 +18,6 @@ public class HealSkill extends Skill {
         this.aoe = aoe;
     }
 
-    public int getHealAmount() {
-        return healAmount;
-    }
-
     @Override
     public TargetSide getTargetSide() {
         return TargetSide.ALLY;
