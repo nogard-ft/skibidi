@@ -32,7 +32,7 @@ public class AoeAttackSkill extends Skill {
     }
 
     @Override
-    public List<String> execute(Student caster, List<Student> targets) {
+    public List<String> execute(Student caster, List<Student> targets) { //
         List<String> lines = new ArrayList<>();
         for (Student target : targets) {
             if (target.getCurrentHp() <= 0) continue;

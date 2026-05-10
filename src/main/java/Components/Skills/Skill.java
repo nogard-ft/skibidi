@@ -82,6 +82,7 @@ public abstract class Skill implements ElementEffect {
 
     public abstract TargetMode getTargetMode();
 
+    // Polymorphism
     public abstract List<String> execute(Student caster, List<Student> targets);
 
 }
