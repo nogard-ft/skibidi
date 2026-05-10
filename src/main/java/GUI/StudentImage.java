@@ -30,10 +30,10 @@ public class StudentImage {
      */
     public static ImageView generate(Student s) {
         String file = switch (s.getElement()) {
-            case Bully       -> "/resources/bullylogo.png";
-            case Nerd        -> "/resources/nerdlogo.png";
-            case BrainRotted -> "/resources/brainrottedlogo.png";
-            default          -> "/resources/normielogo.png";
+            case Bully       -> "/bullylogo.png";
+            case Nerd        -> "/nerdlogo.png";
+            case BrainRotted -> "/brainrottedlogo.png";
+            default          -> "/normielogo.png";
         };
         Image img = new Image(StudentImage.class.getResourceAsStream(file), SIZE, SIZE, true, true);
         ImageView iv = new ImageView(img);
