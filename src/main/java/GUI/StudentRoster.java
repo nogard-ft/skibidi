@@ -12,8 +12,22 @@ import Components.Skills.SpeedBuffSkill;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Factory that produces the complete roster of playable students for the draft screen.
+ *
+ * <p>The roster is organised into four elemental groups — Bully, Nerd, BrainRotted,
+ * and Normie — each containing five archetypes: Tank, Buffer, Sniper, Sweeper, and Healer.
+ * Every student has exactly three skills; the first is always a zero-cooldown basic attack
+ * of their own element.
+ */
 public class StudentRoster {
 
+    /**
+     * Builds and returns the full list of all playable students.
+     * Each call constructs new {@link Student} instances, so callers receive independent objects.
+     *
+     * @return a mutable list of all 20 students in roster order
+     */
     public static List<Student> createAllStudents() {
         List<Student> r = new ArrayList<>();
 

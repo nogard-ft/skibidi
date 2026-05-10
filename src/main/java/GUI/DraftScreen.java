@@ -18,6 +18,20 @@ import javafx.util.Duration;
 
 import java.util.*;
 
+/**
+ * JavaFX scene that lets both players draft their teams before the battle starts.
+ *
+ * <p>The draft proceeds in two phases:
+ * <ol>
+ *   <li>Player 1 selects up to 3 students and clicks "CONFIRM P1".</li>
+ *   <li>Player 2 selects up to 3 students (excluding P1's picks) and clicks "CONFIRM P2".</li>
+ * </ol>
+ * After both confirmations {@link Main#showBattleScreen()} is called to transition to battle.
+ *
+ * <p>Each student is displayed as a clickable card showing their portrait, element badge,
+ * and base stats. Hovering shows a tooltip with the full description. Already-drafted cards
+ * become greyed-out and unselectable for the second player.
+ */
 public class DraftScreen {
 
     private final Main          app;
@@ -31,10 +45,14 @@ public class DraftScreen {
     private Label  selectionLabel;
     private Button confirmBtn;
 
-    private int   draftingPlayer = 1; // 1 then 2
+    private int   draftingPlayer = 1;
     private Label headerTitle;
     private Label headerSub;
 
+    /**
+     * @param app         the application instance used to switch scenes
+     * @param gameManager shared state object that receives the drafted teams
+     */
     public DraftScreen(Main app, GameManager gameManager) {
         this.app         = app;
         this.gameManager = gameManager;

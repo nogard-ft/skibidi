@@ -25,8 +25,34 @@ import javafx.util.Duration;
 
 import java.util.*;
 
+/**
+ * JavaFX scene that runs the turn-based battle between two drafted teams.
+ *
+ * <h2>Battle flow</h2>
+ * <ol>
+ *   <li>A {@link javafx.animation.Timeline} ticks every 50 ms, advancing every living
+ *       student's gauge bar by {@code speed × 0.03}.</li>
+ *   <li>When a student's gauge reaches 100 the loop stops and that student's owner
+ *       is prompted to choose a skill.</li>
+ *   <li>Depending on the skill's {@link Components.Skills.TargetMode}, the player either
+ *       clicks a specific target or the skill fires automatically (AoE / Self).</li>
+ *   <li>After execution the caster's gauge resets to 0, all other skills tick their
+ *       cool-downs, and the loop resumes.</li>
+ *   <li>The battle ends when one team is fully defeated or {@link GameManager#isStalemate()}
+ *       returns {@code true} after {@value Logic.GameManager#MAX_TURNS} skill uses.</li>
+ * </ol>
+ */
 public class BattleScreen {
 
+    /**
+     * Internal state machine driving which UI interactions are active.
+     * <ul>
+     *   <li>{@code TICKING} — gauge bars advancing, no player input expected.</li>
+     *   <li>{@code PLAYER_CHOOSING_SKILL} — skill buttons are shown.</li>
+     *   <li>{@code PLAYER_CHOOSING_TARGET} — student panels are click-enabled for target selection.</li>
+     *   <li>{@code GAME_OVER} — overlay is visible, game loop is stopped.</li>
+     * </ul>
+     */
     private enum BattleState {
         TICKING, PLAYER_CHOOSING_SKILL, PLAYER_CHOOSING_TARGET, GAME_OVER
     }
@@ -61,13 +87,21 @@ public class BattleScreen {
 
     private static final double BAR_W = 255.0;
 
-    // ─────────────────────────────────────────────────────────────────
+    /**
+     * @param app         the application instance used to return to the draft screen
+     * @param gameManager shared state holding both teams and turn count
+     */
     public BattleScreen(Main app, GameManager gameManager) {
         this.app         = app;
         this.gameManager = gameManager;
     }
 
-    /** Returns the root node of the battle scene. */
+    /**
+     * Builds the full battle layout, starts the game loop, and returns the root node.
+     * Must be called on the JavaFX Application Thread.
+     *
+     * @return the root {@link javafx.scene.layout.StackPane} for the battle scene
+     */
     public Parent getView() {
         playerTeam  = new ArrayList<>(gameManager.getPlayer1Team());
         enemyTeam   = new ArrayList<>(gameManager.getPlayer2Team());

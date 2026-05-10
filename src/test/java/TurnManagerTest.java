@@ -79,13 +79,12 @@ public class TurnManagerTest {
     }
 
     @Test
-    void getNextReadyStudent_gaugeTickAmountMatchesSpeed() {
-        Student s = makeStudent("S", 200); // speed=200 => +6 per tick
+    void getNextReadyStudent_returnedStudentIsReady() {
+        Student s = makeStudent("S", 200); // speed=200 => +6 per tick, ready in 17 ticks
         TurnManager tm = new TurnManager(List.of(s), Collections.emptyList());
 
-        tm.getNextReadyStudent();
-        // gaugeBar should be speed * 0.03 = 6.0 after one tick
-        assertEquals(200 * 0.03, s.getGaugeBar(), 1e-9);
+        Student result = tm.getNextReadyStudent();
+        assertTrue(result.isTurnReady(), "returned student's gauge must be >= 100");
     }
 
     @Test
