@@ -36,8 +36,8 @@ import java.util.*;
  *       is prompted to choose a skill.</li>
  *   <li>Depending on the skill's {@link Components.Skills.TargetMode}, the player either
  *       clicks a specific target or the skill fires automatically (AoE / Self).</li>
- *   <li>After execution the caster's gauge resets to 0, all other skills tick their
- *       cool-downs, and the loop resumes.</li>
+ *   <li>After execution the caster's gauge resets to 0, that student's other skills
+ *       tick their cool-downs, and the loop resumes.</li>
  *   <li>The battle ends when one team is fully defeated or {@link GameManager#isStalemate()}
  *       returns {@code true} after {@value Logic.GameManager#MAX_TURNS} skill uses.</li>
  * </ol>
@@ -405,7 +405,7 @@ public class BattleScreen {
 
         // Apply cooldown and reset gauge
         skill.use();
-        tickAllCoolDownsExcept(skill);
+        tickCooldownsForStudentExcept(attacker, skill);
         attacker.resetAttackBar();
 
         activeStudent = null;
@@ -425,12 +425,16 @@ public class BattleScreen {
         }
     }
 
-    private void tickAllCoolDownsExcept(Skill justUsed) {
-        for (Student s : allStudents) {
-            for (Skill sk : s.getSkills()) {
-                if (sk == justUsed) continue;
-                sk.tickCoolDown();
-            }
+    /**
+     * Cooldowns are measured in "turns taken by the same student".
+     * After {@code actor} performs an action, we tick down that student's other skills
+     * (but not the one that was just used, so a 3-turn cooldown really takes 3 of
+     * that student's future turns).
+     */
+    private void tickCooldownsForStudentExcept(Student actor, Skill justUsed) {
+        for (Skill sk : actor.getSkills()) {
+            if (sk == justUsed) continue;
+            sk.tickCoolDown();
         }
     }
 

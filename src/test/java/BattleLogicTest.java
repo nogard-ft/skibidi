@@ -75,23 +75,30 @@ public class BattleLogicTest {
     // ── Other skills tick cooldown when one skill is used ─────────
 
     @Test
-    void otherSkillsCooldownTick_whenOneSkillUsed() {
+    void otherSkillsCooldownTick_onlyForSameStudentTurn() {
         Skill used   = new SingleTargetAttackSkill("A", "x", Element.Normie, 2, 10);
         Skill other1 = new SingleTargetAttackSkill("B", "x", Element.Normie, 3, 10);
         Skill other2 = new HealSkill("C", "x", Element.Normie, 4, 30, false);
 
-        other1.use(); // cd=3
-        other2.use(); // cd=4
+        Student actor = new Student("Actor", "x", Element.Normie, 200, 60, 0, 80, used, other1, other2);
 
-        // simulate BattleScreen.tickAllCoolDownsExcept(used)
-        List<Skill> all = List.of(used, other1, other2);
-        for (Skill sk : all) {
+        Skill enemySkill = new SingleTargetAttackSkill("Enemy", "x", Element.Normie, 5, 10);
+        Student enemy = new Student("Enemy", "x", Element.Normie, 200, 60, 0, 80, enemySkill);
+
+        other1.use();     // cd=3
+        other2.use();     // cd=4
+        enemySkill.use(); // cd=5
+
+        // intended behaviour (matches BattleScreen):
+        // after ACTOR uses "used", only ACTOR's other skills tick.
+        for (Skill sk : actor.getSkills()) {
             if (sk != used) sk.tickCoolDown();
         }
 
         assertEquals(2, other1.getCurrentCoolDown());
         assertEquals(3, other2.getCurrentCoolDown());
-        assertTrue(used.isReady()); // used skill not ticked
+        assertEquals(5, enemySkill.getCurrentCoolDown()); // untouched: enemy didn't take a turn
+        assertTrue(used.isReady()); // used skill not ticked on the same action
     }
 
     // ── Element advantage in battle ───────────────────────────────
